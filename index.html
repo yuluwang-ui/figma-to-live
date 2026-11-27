@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="用一个小网页练习从 Figma 画板、浏览器预览到正式网址的流程。">
+  <meta name="theme-color" content="#f7f5fc">
+  <title>上线练习 · 从设计稿到真实网站</title>
+  <style>
+    :root {
+      --canvas: #f7f5fc;
+      --surface: #fff;
+      --ink: #19162b;
+      --secondary: #544f68;
+      --border: #dfdaed;
+      --accent: #7043d7;
+      --lavender: #cfbeff;
+      --hero-text: #e7def9;
+      --code-surface: #27213d;
+      --code-border: #504567;
+      --page-width: 67.5rem;
+      --gutter: clamp(1.125rem, 5vw, 3.75rem);
+      font-family: "Noto Sans SC", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--canvas);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body, h1, h2, h3, p, ol, pre, figure { margin: 0; }
+    body { min-width: 0; }
+    a { color: inherit; }
+    a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+    @media (prefers-reduced-motion: no-preference) {
+      html { scroll-behavior: smooth; }
+    }
+
+    .wrap { width: min(var(--page-width), calc(100% - 2 * var(--gutter))); margin-inline: auto; }
+    .bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+    .site-header { padding-block: 1.25rem; }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: .5625rem;
+      font-size: 1.0625rem;
+      font-weight: 700;
+      line-height: 1.625rem;
+      text-decoration: none;
+    }
+    .brand::before {
+      content: "";
+      width: .75rem;
+      height: .75rem;
+      border-radius: .25rem;
+      background: var(--accent);
+    }
+    .nav-link { color: var(--secondary); font-size: .9375rem; line-height: 1.5rem; font-weight: 700; }
+    .nav-link, .top-link { text-decoration: none; }
+    .nav-link:hover, .top-link:hover { text-decoration: underline; text-underline-offset: .2em; }
+
+    main { display: grid; gap: 2.75rem; padding-block: .75rem 2.625rem; }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(15rem, 18.25rem);
+      align-items: center;
+      gap: 3rem;
+      padding: 3rem 3.5rem;
+      border-radius: 1.625rem;
+      background: var(--ink);
+      color: var(--surface);
+    }
+    .hero-copy { display: grid; justify-items: start; gap: 1.25rem; }
+    .hero h1 { font-size: clamp(2.625rem, 5.67vw, 4.25rem); line-height: 1.15; font-weight: 700; }
+    .hero h1 span { display: block; color: var(--lavender); }
+    .hero-copy p { color: var(--hero-text); font-size: 1.125rem; line-height: 1.8125rem; }
+    .button {
+      display: inline-block;
+      padding: .75rem 1.125rem;
+      border-radius: .625rem;
+      background: var(--lavender);
+      color: var(--ink);
+      font-weight: 700;
+      line-height: 1.375rem;
+      text-decoration: none;
+    }
+    .button:hover { background: #e2d6ff; }
+    .button:focus-visible { outline-color: var(--surface); }
+
+    .example {
+      display: grid;
+      gap: .75rem;
+      min-width: 0;
+      padding: 1.3125rem;
+      border: 1px solid var(--code-border);
+      border-radius: 1rem;
+      background: var(--code-surface);
+    }
+    .example figcaption { color: var(--lavender); font-weight: 700; line-height: 1.5rem; }
+    .example pre { font-size: .9375rem; line-height: 1.5625rem; overflow-wrap: anywhere; white-space: pre-wrap; }
+    .example code { font-family: ui-monospace, SFMono-Regular, Consolas, "Noto Sans SC", "PingFang SC", monospace; }
+    .example p { border-top: 1px solid var(--code-border); padding-top: .75rem; color: var(--hero-text); font-size: .875rem; line-height: 1.375rem; }
+
+    .steps { display: grid; gap: 1.25rem; scroll-margin-top: 1.125rem; }
+    .steps h2 { font-size: 2rem; line-height: 2.75rem; }
+    .step-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; padding: 0; list-style: none; }
+    .step-list li {
+      display: grid;
+      align-content: start;
+      gap: .625rem;
+      padding: 1.3125rem 1.4375rem;
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      background: var(--surface);
+    }
+    .step-number { color: var(--accent); font-size: .875rem; font-weight: 700; line-height: 1.25rem; }
+    .step-list h3 { font-size: 1.375rem; line-height: 1.875rem; }
+    .step-list p { color: var(--secondary); line-height: 1.625rem; }
+
+    .site-footer { padding-block: 1.125rem; background: var(--surface); color: var(--secondary); font-size: .875rem; line-height: 1.375rem; }
+    .top-link { color: var(--accent); font-weight: 700; }
+
+    @media (max-width: 48rem) {
+      .site-header { padding-block: 1rem; }
+      main { gap: 2.25rem; padding-block: .5rem 2.125rem; }
+      .hero { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding: 1.625rem 1.5rem; border-radius: 1.25rem; }
+      .hero-copy { gap: 1rem; }
+      .hero h1 { font-size: clamp(1.95rem, 10.77vw, 2.625rem); line-height: 1.24; }
+      .hero-copy p { font-size: 1rem; line-height: 1.625rem; }
+      .steps { gap: .875rem; }
+      .steps h2 { font-size: 1.625rem; line-height: 2.25rem; }
+      .step-list { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header" id="top" tabindex="-1">
+    <div class="wrap bar">
+      <a class="brand" href="#top">上线练习</a>
+      <nav aria-label="页内导航"><a class="nav-link" href="#steps">三步流程</a></nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-copy">
+        <h1 id="title">从设计稿到<span>真实网站</span></h1>
+        <p>做一个小网页，走一遍从 Figma 画板、浏览器预览到正式网址的流程。</p>
+        <a class="button" href="#steps">查看三步流程</a>
+      </div>
+      <figure class="example">
+        <figcaption>index.html</figcaption>
+        <pre><code>&lt;main&gt;
+  &lt;h1&gt;你好，网页&lt;/h1&gt;
+&lt;/main&gt;</code></pre>
+        <p>网页的入口文件</p>
+      </figure>
+    </section>
+
+    <section class="steps" id="steps" aria-labelledby="steps-title" tabindex="-1">
+      <h2 id="steps-title">三步流程</h2>
+      <ol class="step-list" role="list">
+        <li>
+          <span class="step-number" aria-hidden="true">01</span>
+          <h3>设计画板</h3>
+          <p>准备桌面和手机画板，明确文字、颜色、间距和按钮的去向。</p>
+        </li>
+        <li>
+          <span class="step-number" aria-hidden="true">02</span>
+          <h3>实现网页</h3>
+          <p>用 HTML 搭结构，用 CSS 实现布局。在浏览器里试一遍响应式和点击。</p>
+        </li>
+        <li>
+          <span class="step-number" aria-hidden="true">03</span>
+          <h3>发布与验收</h3>
+          <p>把文件部署到托管平台。打开正式网址，检查页面、样式和链接。</p>
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap bar">
+      <p>上线练习</p>
+      <a class="top-link" href="#top">返回顶部</a>
+    </div>
+  </footer>
+</body>
+</html>
